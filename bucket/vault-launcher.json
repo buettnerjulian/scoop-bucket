@@ -1,21 +1,19 @@
 {
-  "version": "1.0.5.1",
+  "version": "1.0.6.1",
   "description": "KeePass, Vaultwarden and SAP GUI launcher for Windows",
   "homepage": "https://github.com/buettnerjulian/vault-launcher",
   "license": "Proprietary",
   "depends": "main/gh",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.0/bw-oss-windows-2026.11.0.zip",
-      "hash": "ec8a20376d5f27e6a32185c804f6d955ff539bbd00bcfd6e36e674ebb29a030a"
+      "hash": "ec8a20376d5f27e6a32185c804f6d955ff539bbd00bcfd6e36e674ebb29a030a",
+      "url": "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.0/bw-oss-windows-2026.11.0.zip"
     }
   },
   "extract_to": "runtime\\vendor",
   "pre_install": [
-    "$archive = Join-Path $dir \"VaultLauncher.zip\"",
-    "gh release download \"v$version\" --repo buettnerjulian/vault-launcher --pattern VaultLauncher.zip --output $archive --clobber",
-    "if ($LASTEXITCODE) { throw \"GitHub release unavailable. Check gh auth status and repository access.\" }",
-    "if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne \"A5A5195EE0E6D32A96E75C5B36158C225F10AE63C95FF84205BDCBBDEEC4F177\") { throw \"Vault Launcher checksum mismatch\" }",
+    "function Get-VaultLauncherPackage([version]$Release, [string]$Digest) {\r\n    if ($Digest -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid release checksum' }\r\n    $folder = Join-Path $env:LOCALAPPDATA 'Tresorsuche\\Updates'\r\n    New-Item -ItemType Directory -Force -Path $folder | Out-Null\r\n    $file = Join-Path $folder \"VaultLauncher-$Release.zip\"\r\n    if ((Test-Path -LiteralPath $file) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $Digest) {\r\n        return $file\r\n    }\r\n    for ($attempt=1; $attempt -le 3; $attempt++) {\r\n        gh release download \"v$Release\" --repo buettnerjulian/vault-launcher --pattern VaultLauncher.zip --output \"$file.part\" --clobber\r\n        if (!$LASTEXITCODE) {\r\n            if ((Get-FileHash -LiteralPath \"$file.part\" -Algorithm SHA256).Hash -ne $Digest) {\r\n                throw 'Vault Launcher checksum mismatch'\r\n            }\r\n            Move-Item -LiteralPath \"$file.part\" -Destination $file -Force\r\n            return $file\r\n        }\r\n        if ($attempt -lt 3) { Start-Sleep -Seconds (2 * $attempt) }\r\n    }\r\n    throw 'Private release unavailable. Check network and gh auth status.'\r\n}\r\n",
+    "$archive = Get-VaultLauncherPackage $version \"A7AC117DC88CFB6D234FC563DA12E928FBD17BAEFC9E06340513FE9AA0E915A1\"",
     "Add-Type -AssemblyName System.IO.Compression.FileSystem",
     "[IO.Compression.ZipFile]::ExtractToDirectory($archive, $dir)",
     "Remove-Item -LiteralPath $archive"
