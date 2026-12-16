@@ -1,5 +1,5 @@
 {
-  "version": "1.0.4.1",
+  "version": "1.0.5.1",
   "description": "KeePass, Vaultwarden and SAP GUI launcher for Windows",
   "homepage": "https://github.com/buettnerjulian/vault-launcher",
   "license": "Proprietary",
@@ -15,7 +15,7 @@
     "$archive = Join-Path $dir \"VaultLauncher.zip\"",
     "gh release download \"v$version\" --repo buettnerjulian/vault-launcher --pattern VaultLauncher.zip --output $archive --clobber",
     "if ($LASTEXITCODE) { throw \"GitHub release unavailable. Check gh auth status and repository access.\" }",
-    "if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne \"89AC6CFEE9B2A9A03DFD6BE1617D81F424C28BC8FFB1DD1F90564A10B201CD0F\") { throw \"Vault Launcher checksum mismatch\" }",
+    "if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne \"A5A5195EE0E6D32A96E75C5B36158C225F10AE63C95FF84205BDCBBDEEC4F177\") { throw \"Vault Launcher checksum mismatch\" }",
     "Add-Type -AssemblyName System.IO.Compression.FileSystem",
     "[IO.Compression.ZipFile]::ExtractToDirectory($archive, $dir)",
     "Remove-Item -LiteralPath $archive"
@@ -30,7 +30,8 @@
     [
       "runtime\\pythonw.exe",
       "Vault Launcher",
-      "-B \"$dir\\runtime\\launcher.py\""
+      "-B \"$dir\\runtime\\launcher.py\"",
+      "runtime\\vault.ico"
     ]
   ],
   "pre_uninstall": [
