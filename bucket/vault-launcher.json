@@ -1,19 +1,19 @@
 {
-  "version": "1.0.8.1",
+  "version": "1.0.9.1",
   "description": "KeePass, Vaultwarden and SAP GUI launcher for Windows",
   "homepage": "https://github.com/buettnerjulian/vault-launcher",
   "license": "Proprietary",
   "depends": "main/gh",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.0/bw-oss-windows-2026.11.0.zip",
-      "hash": "ec8a20376d5f27e6a32185c804f6d955ff539bbd00bcfd6e36e674ebb29a030a"
+      "hash": "ec8a20376d5f27e6a32185c804f6d955ff539bbd00bcfd6e36e674ebb29a030a",
+      "url": "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.0/bw-oss-windows-2026.11.0.zip"
     }
   },
   "extract_to": "runtime\\vendor",
   "pre_install": [
     "function Get-VaultLauncherPackage([version]$Release, [string]$Digest) {\r\n    if ($Digest -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid release checksum' }\r\n    $folder = Join-Path $env:LOCALAPPDATA 'Tresorsuche\\Updates'\r\n    New-Item -ItemType Directory -Force -Path $folder | Out-Null\r\n    $file = Join-Path $folder \"VaultLauncher-$Release.zip\"\r\n    if ((Test-Path -LiteralPath $file) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $Digest) {\r\n        return $file\r\n    }\r\n    for ($attempt=1; $attempt -le 3; $attempt++) {\r\n        gh release download \"v$Release\" --repo buettnerjulian/vault-launcher --pattern VaultLauncher.zip --output \"$file.part\" --clobber\r\n        if (!$LASTEXITCODE) {\r\n            if ((Get-FileHash -LiteralPath \"$file.part\" -Algorithm SHA256).Hash -ne $Digest) {\r\n                throw 'Vault Launcher checksum mismatch'\r\n            }\r\n            Move-Item -LiteralPath \"$file.part\" -Destination $file -Force\r\n            return $file\r\n        }\r\n        if ($attempt -lt 3) { Start-Sleep -Seconds (2 * $attempt) }\r\n    }\r\n    throw 'Private release unavailable. Check network and gh auth status.'\r\n}\r\n",
-    "$archive = Get-VaultLauncherPackage $version \"46F54D8E465ABB5EA9291D2E11DF901B56DF06B8B76F05A6394FC4D3114597A1\"",
+    "$archive = Get-VaultLauncherPackage $version \"B43E0F9010583BBF5883E655C6A0BC0566991B99DD90002474096D720D8015E8\"",
     "Add-Type -AssemblyName System.IO.Compression.FileSystem",
     "[IO.Compression.ZipFile]::ExtractToDirectory($archive, $dir)",
     "Remove-Item -LiteralPath $archive"
